@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>FEATECH 電子服務報告</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#176b4b;--ink:#17211c;--muted:#68756e;--line:#cbd5cf;--bg:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",Arial,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 20px;text-align:center}
+.brandline{display:flex;align-items:center;justify-content:center;gap:9px}.brandmark{width:48px;height:48px;object-fit:contain}.gbclogo{width:92px;height:auto;object-fit:contain}.brand{font-size:25px;font-weight:800;letter-spacing:2px}.company{font-size:15px;font-weight:700;margin-top:2px}.en{font-size:11px;opacity:.9}.contact{font-size:11px;line-height:1.6;margin-top:8px}.heading{font-size:21px;font-weight:800;margin-top:13px}
+main{max-width:850px;margin:14px auto;padding:0 12px 40px}.panel{background:white;border:1px solid #e0e8e2;border-radius:14px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #183b2510}
+h2{font-size:16px;margin:0 0 12px;color:var(--green)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;font-weight:700;color:#405047;margin-bottom:5px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;font-size:15px;background:white;color:var(--ink);min-width:0}
+textarea{min-height:115px;resize:vertical}.wide{grid-column:1/-1}.checks{display:flex;flex-wrap:wrap;gap:12px 16px}.checks label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;margin:0}.checks input{width:auto;accent-color:var(--green)}
+.signature-wrap{border:1px solid var(--line);border-radius:10px;padding:8px}.signature{width:100%;height:145px;display:block;touch-action:none;background:linear-gradient(#fff,#fff);border:1px dashed #b9c8be;border-radius:6px}.sig-actions{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.sig-actions small{color:var(--muted)}button{border:0;border-radius:9px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}.clear{background:#edf2ee;color:#34473b;padding:7px 10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{background:var(--green);color:white}.secondary{background:#e7eee9;color:#244b35}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 2px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.actions{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:10mm}
+ body{background:white;color:#111;font-family:Arial,"Noto Sans TC",sans-serif}
+ header{background:white!important;color:#111;padding:0 0 8px;border-bottom:2px solid #222}
+ .brandmark{width:35px;height:35px}.gbclogo{width:72px}.brand{color:#176b4b;font-size:21px}.company{font-size:13px}.contact{font-size:9px}.heading{font-size:17px;margin-top:5px}
+ main{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:1px solid #777;border-radius:0;padding:7px;margin:0;border-bottom:0;break-inside:avoid}
+ .panel:last-of-type{border-bottom:1px solid #777}h2{font-size:11px;color:#111;margin-bottom:5px}
+ label{font-size:8px;margin-bottom:2px}input,textarea,select{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:3px 2px;font-size:10px;min-height:18px}
+ textarea{min-height:105px;resize:none}.checks{gap:5px 12px}.checks label{font-size:9px}.signature{height:65px;border:0;border-bottom:1px solid #999;border-radius:0}
+ .sig-actions{display:none}.actions,.hint,.no-print{display:none!important}
+ .print-value{display:block;white-space:pre-wrap;font-size:10px;min-height:18px}
+ footer{font-size:8px;padding:5px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brandline"><img class="brandmark" src="featech-mark.png" alt="FEATECH"><div><div class="company">超維科技有限公司</div><div class="brand">FEATECH CO., LTD.</div></div><img class="gbclogo" src="gbc-logo.png" alt="GBC"></div>
+ <div class="en">FEATECH CO., LTD.｜科學儀器 台灣獨家代理</div>
+ <div class="contact">TEL: (02)29230098　FAX: (02)29230117<br>service@featech.com.tw　｜　www.featech.com.tw</div>
+ <div class="heading">服務報告　SERVICE REPORT</div>
+</header>
+<main>
+<section class="panel">
+<h2>一、客戶及設備資料 CUSTOMER / INSTRUMENT</h2>
+<div class="grid">
+<div><label>客戶 CUSTOMER</label><input id="customer"></div>
+<div><label>廠牌 MAKER</label><input id="maker"></div>
+<div><label>單位 DEPT./DIV</label><input id="department"></div>
+<div><label>型號 MODEL NO.</label><input id="model"></div>
+<div><label>聯絡人 CONTACT PERSON</label><input id="contact"></div>
+<div><label>序號 SERIAL NO.</label><input id="serial"></div>
+<div><label>電話／電子信箱 TEL / EMAIL</label><input id="telEmail"></div>
+<div><label>服務日期 SERVICE DATE</label><input id="serviceDate" type="date"></div>
+</div></section>
+<section class="panel">
+<h2>二、叫修原因／服務內容 SERVICE CALLING</h2>
+<div class="checks">
+<label><input type="checkbox" name="serviceType" value="裝機">裝機</label>
+<label><input type="checkbox" name="serviceType" value="合約保養">合約保養</label>
+<label style="display:flex;gap:4px">年度第 <input id="annualNo" style="width:55px;padding:5px" inputmode="numeric"> 次</label>
+<label><input type="checkbox" name="serviceType" value="叫修">叫修</label>
+<label><input type="checkbox" name="serviceType" value="保固">保固</label>
+<label><input type="checkbox" name="serviceType" value="其它">其它</label>
+<input id="otherType" placeholder="其它服務內容" style="max-width:220px">
+</div></section>
+<section class="panel">
+<h2>三、處理狀況 TREATMENTS</h2>
+<label>故障原因、檢查過程、處理方式及結果</label>
+<textarea id="treatments" placeholder="請詳細記錄本次服務內容……"></textarea>
+</section>
+<section class="panel">
+<h2>四、更換零件及服務時間 PARTS / SERVICE TIME</h2>
+<div class="grid">
+<div class="wide"><label>更換零件 PARTS</label><textarea id="parts" style="min-height:65px" placeholder="零件名稱、料號、數量……"></textarea></div>
+<div><label>服務時數 SERVICE TIME（hrs）</label><input id="serviceHours" type="number" min="0" step="0.25" inputmode="decimal"></div>
+<div><label>旅途時數 TRAVEL TIME（hrs）</label><input id="travelHours" type="number" min="0" step="0.25" inputmode="decimal"></div>
+</div></section>
+<section class="panel">
+<h2>五、收費報價 CHARGE</h2>
+<div class="grid">
+<div><label>零件費用 PARTS CHARGE</label><div class="checks"><label><input type="radio" name="partsCharge" value="PO">PO</label><label><input type="radio" name="partsCharge" value="免收">免收</label><label><input type="radio" name="partsCharge" value="待報價">待報價</label></div></div>
+<div><label>工時費用 SERVICE CHARGE</label><div class="checks"><label><input type="radio" name="laborCharge" value="PO">PO</label><label><input type="radio" name="laborCharge" value="免收">免收</label><label><input type="radio" name="laborCharge" value="待報價">待報價</label></div></div>
+<div class="wide"><label>補充說明 REMARKS</label><textarea id="remarks" style="min-height:65px"></textarea></div>
+</div></section>
+<section class="panel">
+<h2>六、簽名 SIGNATURE</h2>
+<div class="grid">
+<div><label>客戶簽章 RECOGNIZED & SIGNED BY</label><div class="signature-wrap"><canvas class="signature" id="customerSig"></canvas><div class="sig-actions"><small>請客戶以手指簽名</small><button class="clear no-print" type="button" data-clear="customerSig">清除</button></div></div></div>
+<div><label>工程師簽章 SERVICE ENGINEER</label><div class="signature-wrap"><canvas class="signature" id="engineerSig"></canvas><div class="sig-actions"><small>請工程師以手指簽名</small><button class="clear no-print" type="button" data-clear="engineerSig">清除</button></div></div></div>
+</div>
+</section>
+<div class="actions no-print">
+<button class="primary" id="makePdf" type="button">產生／列印 A4 PDF</button>
+<button class="secondary" id="reset" type="button">清空表單</button>
+</div>
+<p class="hint no-print">使用方式：填寫資料 → 客戶及工程師簽名 → 點選「產生／列印 A4 PDF」。iPhone 可在列印預覽中放大預覽，再使用分享功能儲存到「檔案」或傳送 LINE、Email。此版本不會將維修資料上傳至伺服器。</p>
+</main>
+<footer>第一聯（白）超維留底，第二聯（黃）客戶留存｜FEATECH SERVICE REPORT</footer>
+<script>
+const today = new Date();
+document.getElementById('serviceDate').value = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function setupSignature(canvas){
+ const ctx=canvas.getContext('2d'); let drawing=false, last=null;
+ function resize(){
+  const rect=canvas.getBoundingClientRect(); const dpr=Math.max(1,window.devicePixelRatio||1);
+  const old=canvas.toDataURL(); canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';
+  if(old && old!=='data:,'){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,rect.height);img.src=old;}
+ }
+ function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+ canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);drawing=true;last=point(e);ctx.beginPath();ctx.arc(last.x,last.y,0.8,0,Math.PI*2);ctx.fill();});
+ canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+ const end=()=>{drawing=false;last=null};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+ resize();return {clear(){ctx.clearRect(0,0,canvas.width,canvas.height)}};
+}
+const sigs={customerSig:setupSignature(document.getElementById('customerSig')),engineerSig:setupSignature(document.getElementById('engineerSig'))};
+document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>sigs[b.dataset.clear].clear()));
+document.getElementById('makePdf').addEventListener('click',()=>{
+ const customer=document.getElementById('customer').value.trim();
+ if(!customer){alert('請先填寫客戶名稱。');document.getElementById('customer').focus();return;}
+ if(!document.getElementById('treatments').value.trim()){if(!confirm('處理狀況尚未填寫，仍要產生 PDF 嗎？'))return;}
+ window.print();
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ if(!confirm('確定清空所有欄位及簽名？'))return;
+ document.querySelectorAll('input').forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=false;else if(el.id!=='serviceDate')el.value='';});
+ document.querySelectorAll('textarea').forEach(el=>el.value='');Object.values(sigs).forEach(s=>s.clear());
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
