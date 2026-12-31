@@ -326,6 +326,35 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
   $("date").addEventListener("input", updatePdfFilename);
   $("date").addEventListener("change", updatePdfFilename);
 
+  // Replace textareas with ordinary text blocks during PDF rendering.
+  // html2canvas can collapse textarea line breaks on some iOS/Safari versions.
+  function renderTextareasWithLineBreaks() {
+    const replacements = [];
+    document.querySelectorAll("#reportPage textarea").forEach(function (field) {
+      const block = document.createElement("div");
+      const computed = window.getComputedStyle(field);
+      for (let i = 0; i < computed.length; i++) {
+        const property = computed[i];
+        block.style.setProperty(property, computed.getPropertyValue(property), computed.getPropertyPriority(property));
+      }
+      block.className = "pdf-textarea-render";
+      block.textContent = field.value || "";
+      block.style.whiteSpace = "pre-wrap";
+      block.style.overflowWrap = "anywhere";
+      block.style.wordBreak = "break-word";
+      block.style.textAlign = "left";
+      block.style.verticalAlign = "top";
+      block.style.display = "block";
+      field.parentNode.replaceChild(block, field);
+      replacements.push({ field: field, block: block });
+    });
+    return function restoreTextareas() {
+      replacements.forEach(function (item) {
+        if (item.block.parentNode) item.block.parentNode.replaceChild(item.field, item.block);
+      });
+    };
+  }
+
   async function createA4Pdf() {
     if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
       alert("PDF 元件尚未載入，請確認網路連線後重新整理網頁再試一次。"); return;
@@ -343,11 +372,13 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
     if (modal.classList.contains("open")) closeSignature();
     preparePrint();
     const oldScroll = window.scrollY;
+    let restoreTextareas = null;
     try {
       styleTag.textContent = originalCss.slice(0, cssStart) + pdfCss;
       document.body.classList.add("pdf-export");
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      restoreTextareas = renderTextareasWithLineBreaks();
       const jsPDF = window.jspdf.jsPDF;
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
       const options = { scale: 2, backgroundColor: "#ffffff", useCORS: true, allowTaint: false, logging: false, imageTimeout: 20000, windowWidth: 794 };
@@ -364,6 +395,7 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
       console.error("PDF export failed:", error);
       alert("PDF 產生失敗。請確認網路正常，重新整理頁面後再試一次。");
     } finally {
+      if (restoreTextareas) restoreTextareas();
       styleTag.textContent = originalCss;
       document.body.classList.remove("pdf-export", "print-has-photos");
       $("photoPage").classList.remove("has-photos");
