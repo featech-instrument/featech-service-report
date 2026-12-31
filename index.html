@@ -338,13 +338,29 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
         block.style.setProperty(property, computed.getPropertyValue(property), computed.getPropertyPriority(property));
       }
       block.className = "pdf-textarea-render";
-      block.textContent = field.value || "";
-      block.style.whiteSpace = "pre-wrap";
+      // Build one real block per entered line. This avoids Safari/html2canvas
+      // treating textarea newlines as spaces during PDF capture.
+      block.replaceChildren();
+      block.style.whiteSpace = "normal";
       block.style.overflowWrap = "anywhere";
       block.style.wordBreak = "break-word";
       block.style.textAlign = "left";
       block.style.verticalAlign = "top";
       block.style.display = "block";
+      block.style.boxSizing = "border-box";
+      const lineHeight = parseFloat(computed.lineHeight) || (parseFloat(computed.fontSize) || 11) * 1.35;
+      block.style.lineHeight = lineHeight + "px";
+      (field.value || "").replace(/\\r\\n?/g, "\\n").split("\\n").forEach(function (line) {
+        const row = document.createElement("div");
+        row.textContent = line || "\\u00a0";
+        row.style.display = "block";
+        row.style.minHeight = lineHeight + "px";
+        row.style.lineHeight = lineHeight + "px";
+        row.style.whiteSpace = "pre-wrap";
+        row.style.overflowWrap = "anywhere";
+        row.style.wordBreak = "break-word";
+        block.appendChild(row);
+      });
       field.parentNode.replaceChild(block, field);
       replacements.push({ field: field, block: block });
     });
