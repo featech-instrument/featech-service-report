@@ -338,8 +338,7 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
         block.style.setProperty(property, computed.getPropertyValue(property), computed.getPropertyPriority(property));
       }
       block.className = "pdf-textarea-render";
-      // Build one real block per entered line. This avoids Safari/html2canvas
-      // treating textarea newlines as spaces during PDF capture.
+      // Normalize actual Enter key line endings, then render each line as its own block.
       block.replaceChildren();
       block.style.whiteSpace = "normal";
       block.style.overflowWrap = "anywhere";
@@ -350,9 +349,10 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
       block.style.boxSizing = "border-box";
       const lineHeight = parseFloat(computed.lineHeight) || (parseFloat(computed.fontSize) || 11) * 1.35;
       block.style.lineHeight = lineHeight + "px";
-      (field.value || "").replace(/\\r\\n?/g, "\\n").split("\\n").forEach(function (line) {
+      const lines = (field.value || "").replace(/\r\n?/g, "\n").split("\n");
+      lines.forEach(function (line) {
         const row = document.createElement("div");
-        row.textContent = line || "\\u00a0";
+        row.textContent = line || "\u00a0";
         row.style.display = "block";
         row.style.minHeight = lineHeight + "px";
         row.style.lineHeight = lineHeight + "px";
