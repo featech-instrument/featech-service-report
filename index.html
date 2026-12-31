@@ -288,6 +288,26 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
     }
   });
 
+  function updatePdfFilename() {
+    const rawCustomer = $("customer").value.trim();
+    const customerName = (rawCustomer || "未填客戶")
+      .replace(/[\\\\/:*?"<>|]/g, "-")
+      .replace(/\s+/g, "_");
+    const rawDate = $("date").value;
+    let datePart = rawDate;
+    if (!datePart) {
+      const now = new Date();
+      datePart = now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+    }
+    const filename = "超維科技維護報告_" + customerName + "_" + datePart;
+    document.title = filename;
+    const titleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (titleMeta) titleMeta.setAttribute("content", filename);
+    return filename;
+  }
+
   function preparePrint() {
     const photoPage = $("photoPage");
     photoPage.classList.toggle("has-photos", photos.length > 0);
@@ -296,15 +316,13 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
       "客戶：" + ($("customer").value || "") +
       "　設備型號：" + ($("model").value || "") +
       "　序號：" + ($("serial").value || "");
-
-    // iOS Safari uses the document title as the suggested PDF filename.
-    const serviceDate = $("date").value || new Date().toISOString().slice(0, 10);
-    const customerName = ($("customer").value || "未填客戶")
-      .trim()
-      .replace(/[\\\\/:*?"<>|]/g, "-")
-      .replace(/\\s+/g, "_");
-    document.title = "超維科技維護報告_" + customerName + "_" + serviceDate;
+    updatePdfFilename();
   }
+
+  // Keep the document title updated before the iPhone print sheet is opened.
+  $("customer").addEventListener("input", updatePdfFilename);
+  $("date").addEventListener("input", updatePdfFilename);
+  $("date").addEventListener("change", updatePdfFilename);
 
   $("makePdf").addEventListener("click", function () {
     if (modal.classList.contains("open")) closeSignature();
