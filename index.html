@@ -1,16 +1,16 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b4b"><link rel="manifest" href="manifest.webmanifest"><title>FEATECH 電子服務報告</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#17211c;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",Arial,sans-serif}header.masthead{background:white;text-align:center;padding:0;margin:0}
-.masthead img{display:block;width:100%;height:auto;max-height:180px;object-fit:contain}main{max-width:850px;margin:12px auto;padding:0 12px 30px}.panel{background:white;border:1px solid #aebbb2;padding:12px;margin-bottom:10px;border-radius:10px}h2{font-size:15px;margin:0 0 8px;color:#176b4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:12px;font-weight:700;margin-bottom:3px}input,textarea{width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid #aebbb2;border-radius:6px}textarea{min-height:95px}.wide{grid-column:1/-1}.checks{display:flex;gap:8px 14px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:4px;font-weight:500}.checks input{width:auto}.signature{width:100%;height:120px;border:1px dashed #999;touch-action:none;cursor:pointer;background:#fff}.sigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:10px}.actions button{flex:1;padding:12px;background:#176b4b;color:white;border:0;border-radius:8px;font-weight:700}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumb img{width:100%;height:90px;object-fit:contain}.thumb button{display:block}.photo-page{display:none}
+.masthead img{display:block;width:100%;height:auto;max-height:180px;object-fit:contain}main{max-width:850px;margin:12px auto;padding:0 12px 30px}.panel{background:white;border:1px solid #aebbb2;padding:12px;margin-bottom:10px;border-radius:10px}h2{font-size:15px;margin:0 0 8px;color:#176b4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:12px;font-weight:700;margin-bottom:3px}input,textarea{width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid #aebbb2;border-radius:6px}textarea{min-height:95px}.wide{grid-column:1/-1}.checks{display:flex;gap:8px 14px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:4px;font-weight:500}.checks input{width:auto}.signature{width:100%;height:120px;border:2px dashed #176b4b;touch-action:manipulation;cursor:pointer;background:#fff;display:block}.sigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:10px}.actions button{flex:1;padding:12px;background:#176b4b;color:white;border:0;border-radius:8px;font-weight:700}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumb img{width:100%;height:90px;object-fit:contain}.thumb button{display:block}.photo-page{display:none}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.photos{grid-template-columns:repeat(2,1fr)}}
 
 .signature-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.68);padding:16px;align-items:center;justify-content:center}
-.signature-modal.open{display:flex}
+.signature-modal.open{display:flex;z-index:99999}
 .signature-dialog{width:min(100%,680px);background:#fff;border-radius:16px;padding:14px;box-shadow:0 12px 40px #0005}
 .signature-modal-head{display:flex;align-items:center;justify-content:space-between;font-size:18px}
 .signature-modal-head button,.signature-modal-actions button{border:0;border-radius:8px;padding:10px 14px;background:#e8eee9;color:#193d2a;font-weight:700}
 .signature-tip{font-size:13px;color:#526158;margin:10px 0}
-.large-signature{display:block;width:100%;height:42vh;min-height:220px;max-height:440px;border:2px solid #8fa99a;border-radius:10px;touch-action:none;background:#fff}
+.large-signature{display:block;width:100%;height:48vh;min-height:260px;max-height:520px;border:2px solid #176b4b;border-radius:10px;touch-action:none;background:#fff}
 .signature-modal-actions{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
 .signature-modal-actions #applySignature{background:#176b4b;color:white;flex:1}
 .signature-hint{font-size:11px;color:#66766c;margin-top:4px}
@@ -41,94 +41,208 @@
  </div>
 </div>
 <script>
-(function(){
- const $=id=>document.getElementById(id);
- const dateEl=$('date'); if(dateEl) dateEl.value=new Date().toISOString().slice(0,10);
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const smallPads = { cs: $("cs"), es: $("es") };
+  const modal = $("signatureModal");
+  const largePad = $("largeSignature");
+  const title = $("signatureTitle");
+  let activePad = "cs";
+  let largeCtx = null;
+  let smallCtx = {};
 
- const canvases={cs:$('cs'),es:$('es')};
- const contexts={};
- function prepareCanvas(c){
-  const r=c.getBoundingClientRect(),d=Math.max(1,window.devicePixelRatio||1);
-  c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));
-  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.lineWidth=2.5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';return x;
- }
- Object.keys(canvases).forEach(k=>{if(canvases[k])contexts[k]=prepareCanvas(canvases[k]);});
- function attachDrawing(c,x){
-  let down=false,last=null;
-  const point=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-  c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);down=true;last=point(e);x.beginPath();x.arc(last.x,last.y,1,0,Math.PI*2);x.fillStyle='#111';x.fill();});
-  c.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();const q=point(e);x.beginPath();x.moveTo(last.x,last.y);x.lineTo(q.x,q.y);x.stroke();last=q;});
-  const end=()=>{down=false;last=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
- }
- Object.keys(canvases).forEach(k=>{if(canvases[k])attachDrawing(canvases[k],contexts[k]);});
+  if ($("date")) $("date").value = new Date().toISOString().slice(0, 10);
 
- // Enlarged signature pad: tap the small signature box, sign, then apply to the report.
- let activeKey='cs';
- const modal=$('signatureModal'),large=$('largeSignature');
- let largeCtx=null;
- function openSignature(key){
-  activeKey=key;$('signatureTitle').textContent=key==='cs'?'客戶簽名':'工程師簽名';
-  modal.classList.add('open');modal.setAttribute('aria-hidden','false');
-  requestAnimationFrame(()=>{
-   const d=Math.max(1,window.devicePixelRatio||1),r=large.getBoundingClientRect();
-   large.width=Math.round(r.width*d);large.height=Math.round(r.height*d);
-   largeCtx=large.getContext('2d');largeCtx.setTransform(d,0,0,d,0,0);largeCtx.lineWidth=3;largeCtx.lineCap='round';largeCtx.lineJoin='round';largeCtx.strokeStyle='#111';
-   largeCtx.clearRect(0,0,r.width,r.height);
+  function setupSmallCanvas(key) {
+    const c = smallPads[key];
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const r = c.getBoundingClientRect();
+    c.width = Math.round(r.width * dpr);
+    c.height = Math.round(r.height * dpr);
+    const ctx = c.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.lineWidth = 3 * dpr;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#111";
+    smallCtx[key] = ctx;
+
+    // A tap on either signature field opens the large pad. No drawing is done in the small box.
+    const open = function (e) {
+      e.preventDefault();
+      openSignature(key);
+    };
+    c.addEventListener("pointerdown", open, { passive: false });
+    c.addEventListener("click", open);
+    c.setAttribute("role", "button");
+    c.setAttribute("aria-label", key === "cs" ? "點選開啟客戶大型簽名區" : "點選開啟工程師大型簽名區");
+    c.title = "點選此處開啟大型簽名區";
+  }
+  setupSmallCanvas("cs");
+  setupSmallCanvas("es");
+
+  function openSignature(key) {
+    activePad = key;
+    title.textContent = key === "cs" ? "客戶簽名" : "工程師簽名";
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    requestAnimationFrame(function () {
+      const rect = largePad.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      largePad.width = Math.max(1, Math.round(rect.width * dpr));
+      largePad.height = Math.max(1, Math.round(rect.height * dpr));
+      largeCtx = largePad.getContext("2d");
+      largeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      largeCtx.lineWidth = 3;
+      largeCtx.lineCap = "round";
+      largeCtx.lineJoin = "round";
+      largeCtx.strokeStyle = "#111";
+      largeCtx.clearRect(0, 0, rect.width, rect.height);
+    });
+  }
+
+  function closeSignature() {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  // Pointer drawing on the large signature canvas, including iPhone touch input.
+  let drawing = false;
+  let last = null;
+  function point(e) {
+    const r = largePad.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  largePad.addEventListener("pointerdown", function (e) {
+    if (!largeCtx) return;
+    e.preventDefault();
+    largePad.setPointerCapture(e.pointerId);
+    drawing = true;
+    last = point(e);
+    largeCtx.beginPath();
+    largeCtx.arc(last.x, last.y, 0.8, 0, Math.PI * 2);
+    largeCtx.fill();
+  }, { passive: false });
+  largePad.addEventListener("pointermove", function (e) {
+    if (!drawing || !largeCtx) return;
+    e.preventDefault();
+    const p = point(e);
+    largeCtx.beginPath();
+    largeCtx.moveTo(last.x, last.y);
+    largeCtx.lineTo(p.x, p.y);
+    largeCtx.stroke();
+    last = p;
+  }, { passive: false });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev =>
+    largePad.addEventListener(ev, function () { drawing = false; last = null; })
+  );
+
+  $("closeSignature").addEventListener("click", closeSignature);
+  $("clearLarge").addEventListener("click", function () {
+    if (largeCtx) largeCtx.clearRect(0, 0, largePad.width, largePad.height);
   });
- }
- Object.keys(canvases).forEach(k=>canvases[k].addEventListener('click',()=>openSignature(k)));
- function attachLarge(){
-  let down=false,last=null;
-  const point=e=>{const r=large.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-  large.addEventListener('pointerdown',e=>{e.preventDefault();large.setPointerCapture(e.pointerId);down=true;last=point(e)});
-  large.addEventListener('pointermove',e=>{if(!down||!largeCtx)return;e.preventDefault();const q=point(e);largeCtx.beginPath();largeCtx.moveTo(last.x,last.y);largeCtx.lineTo(q.x,q.y);largeCtx.stroke();last=q});
-  const end=()=>{down=false;last=null};large.addEventListener('pointerup',end);large.addEventListener('pointercancel',end);
- }
- attachLarge();
- $('closeSignature').addEventListener('click',()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true')});
- $('clearLarge').addEventListener('click',()=>{if(largeCtx)largeCtx.clearRect(0,0,large.width,large.height)});
- $('applySignature').addEventListener('click',()=>{
-  const dest=canvases[activeKey],ctx=contexts[activeKey];
-  ctx.clearRect(0,0,dest.width,dest.height);
-  ctx.drawImage(large,0,0,dest.width,dest.height);
-  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');
- });
- Object.keys(canvases).forEach(k=>{
-  const b=document.querySelector('[data-clear="'+k+'"]');
-  if(b)b.addEventListener('click',e=>{e.stopPropagation();const c=canvases[k];contexts[k].clearRect(0,0,c.width,c.height)});
- });
+  $("applySignature").addEventListener("click", function () {
+    const dest = smallPads[activePad];
+    const ctx = smallCtx[activePad];
+    // Draw directly in backing-store pixel coordinates to avoid DPR scaling/cropping.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, dest.width, dest.height);
+    ctx.drawImage(largePad, 0, 0, dest.width, dest.height);
+    closeSignature();
+  });
+  ["cs", "es"].forEach(key => {
+    const clearButton = document.querySelector('[data-clear="' + key + '"]');
+    if (clearButton) clearButton.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const c = smallPads[key];
+      smallCtx[key].clearRect(0, 0, c.width, c.height);
+    });
+  });
 
- // Photo selection and preview.
- let pics=[];
- const pi=$('photoInput'),list=$('photoList');
- function drawPics(){
-  $('photoCount').textContent=`目前 ${pics.length} / 6 張`;list.innerHTML='';
-  pics.forEach((u,i)=>{const d=document.createElement('div');d.className='thumb';const im=new Image();im.src=u;const b=document.createElement('button');b.type='button';b.textContent='移除';b.onclick=()=>{URL.revokeObjectURL(u);pics.splice(i,1);drawPics()};d.append(im,b);list.append(d)});
- }
- if(pi)pi.addEventListener('change',()=>{const files=[...pi.files].filter(f=>f.type.startsWith('image/'));const room=6-pics.length;if(files.length>room)alert('最多只能附加 6 張照片。');files.slice(0,room).forEach(f=>pics.push(URL.createObjectURL(f)));pi.value='';drawPics()});
+  let photos = [];
+  const photoInput = $("photoInput");
+  function renderPhotos() {
+    $("photoCount").textContent = "目前 " + photos.length + " / 6 張";
+    const list = $("photoList");
+    list.innerHTML = "";
+    photos.forEach((url, index) => {
+      const item = document.createElement("div");
+      item.className = "thumb";
+      const image = new Image();
+      image.src = url;
+      image.alt = "維修照片 " + (index + 1);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "移除";
+      remove.addEventListener("click", function () {
+        URL.revokeObjectURL(photos[index]);
+        photos.splice(index, 1);
+        renderPhotos();
+      });
+      item.append(image, remove);
+      list.append(item);
+    });
+  }
+  if (photoInput) photoInput.addEventListener("change", function () {
+    const files = Array.from(photoInput.files || []).filter(f => f.type.startsWith("image/"));
+    const remaining = 6 - photos.length;
+    if (files.length > remaining) alert("最多只能附加 6 張照片。");
+    files.slice(0, remaining).forEach(file => photos.push(URL.createObjectURL(file)));
+    photoInput.value = "";
+    renderPhotos();
+  });
 
- function preparePrint(){
-  $('photoPage').classList.toggle('has-photos',pics.length>0);
-  $('photoInfo').textContent='客戶：'+$('customer').value+'　設備型號：'+$('model').value+'　序號：'+$('serial').value;
-  const grid=$('photoGrid');grid.innerHTML='';
-  pics.forEach((u,i)=>{const d=document.createElement('div');d.className='photo-cell';const im=new Image();im.src=u;im.alt='維修照片 '+(i+1);d.append(im);grid.append(d)});
- }
- // Explicit event handler is more reliable than inline onclick in iOS Safari.
- $('makePdf')?.addEventListener('click',()=>{
-  if(!$('customer').value.trim()){alert('請先填寫客戶名稱。');$('customer').focus();return;}
-  preparePrint();
-  // Close signature overlay if still open, then invoke the native iOS print sheet.
-  modal.classList.remove('open');
-  setTimeout(()=>window.print(),150);
- });
- window.addEventListener('beforeprint',preparePrint);
- $('reset')?.addEventListener('click',()=>{
-  if(!confirm('清空表單及簽名？'))return;
-  document.querySelectorAll('input').forEach(e=>{if(e.type==='checkbox'||e.type==='radio')e.checked=false;else if(e.id!=='date')e.value=''});
-  document.querySelectorAll('textarea').forEach(e=>e.value='');
-  Object.keys(canvases).forEach(k=>contexts[k].clearRect(0,0,canvases[k].width,canvases[k].height));
-  pics.forEach(URL.revokeObjectURL);pics=[];drawPics();
- });
- if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  function preparePrint() {
+    const photoPage = $("photoPage");
+    photoPage.classList.toggle("has-photos", photos.length > 0);
+    $("photoInfo").textContent =
+      "客戶：" + ($("customer").value || "") +
+      "　設備型號：" + ($("model").value || "") +
+      "　序號：" + ($("serial").value || "");
+    const grid = $("photoGrid");
+    grid.innerHTML = "";
+    photos.forEach((url, i) => {
+      const cell = document.createElement("div");
+      cell.className = "photo-cell";
+      const image = new Image();
+      image.src = url;
+      image.alt = "維修照片 " + (i + 1);
+      cell.append(image);
+      grid.append(cell);
+    });
+  }
+
+  $("makePdf").addEventListener("click", function () {
+    if (modal.classList.contains("open")) closeSignature();
+    preparePrint();
+    // Invoke print synchronously from the user's tap; this is important on iOS Safari.
+    window.print();
+  });
+  window.addEventListener("beforeprint", preparePrint);
+
+  $("reset").addEventListener("click", function () {
+    if (!confirm("確定清空表單、簽名及照片？")) return;
+    document.querySelectorAll("main input").forEach(el => {
+      if (el.type === "checkbox" || el.type === "radio") el.checked = false;
+      else if (el.id !== "date") el.value = "";
+    });
+    document.querySelectorAll("main textarea").forEach(el => el.value = "");
+    ["cs", "es"].forEach(key => smallCtx[key].clearRect(0, 0, smallPads[key].width, smallPads[key].height));
+    photos.forEach(url => URL.revokeObjectURL(url));
+    photos = [];
+    renderPhotos();
+  });
+
+  // Register a new cache name; old app-shell caches are removed during activation.
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
 })();
 </script></body></html>
