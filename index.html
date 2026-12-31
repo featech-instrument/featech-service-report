@@ -1,4 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b4b"><link rel="manifest" href="manifest.webmanifest"><title>超維科技維護報告</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#17211c;font-family:"PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif}header.masthead{background:white;text-align:center;padding:0;margin:0}
 .masthead img{display:block;width:100%;height:auto;max-height:180px;object-fit:contain}main{max-width:850px;margin:12px auto;padding:0 12px 30px}.panel{background:white;border:1px solid #aebbb2;padding:12px;margin-bottom:10px;border-radius:10px}h2{font-size:15px;margin:0 0 8px;color:#176b4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:12px;font-weight:700;margin-bottom:3px}input,textarea{width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid #aebbb2;border-radius:6px}textarea{min-height:95px}.wide{grid-column:1/-1}.checks{display:flex;gap:8px 14px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:4px;font-weight:500}.checks input{width:auto}.signature{width:100%;height:120px;border:2px dashed #176b4b;touch-action:manipulation;cursor:pointer;background:#fff;display:block}.sigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:10px}.actions button{flex:1;padding:12px;background:#176b4b;color:white;border:0;border-radius:8px;font-weight:700}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumb img{width:100%;height:90px;object-fit:contain}.thumb button{display:block}.photo-page{display:none}
@@ -324,19 +326,52 @@ textarea{height:14mm!important;min-height:14mm!important;resize:none!important;w
   $("date").addEventListener("input", updatePdfFilename);
   $("date").addEventListener("change", updatePdfFilename);
 
-  $("makePdf").addEventListener("click", function () {
+  async function createA4Pdf() {
+    if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+      alert("PDF 元件尚未載入，請確認網路連線後重新整理網頁再試一次。"); return;
+    }
+    const button = $("makePdf");
+    const originalText = button.textContent;
+    const styleTag = document.querySelector("head style");
+    const originalCss = styleTag.textContent;
+    const marker = "@media print{";
+    const cssStart = originalCss.indexOf(marker);
+    const cssEnd = originalCss.lastIndexOf("}");
+    if (cssStart < 0 || cssEnd <= cssStart) { alert("找不到 PDF 版面設定，請重新整理網頁後再試。"); return; }
+    const pdfCss = originalCss.slice(cssStart + marker.length, cssEnd);
+    button.disabled = true; button.textContent = "PDF 產生中…";
     if (modal.classList.contains("open")) closeSignature();
     preparePrint();
-    // iPhone Safari creates a PDF through its native Print sheet.
-    // Keep this call directly inside the user's tap handler.
+    const oldScroll = window.scrollY;
     try {
-      window.focus();
-      window.print();
-    } catch (err) {
-      alert("無法開啟列印視窗。請使用 Safari 開啟本頁（不要在其他 App 的內嵌瀏覽器），再按一次「產生 A4 PDF」。");
+      styleTag.textContent = originalCss.slice(0, cssStart) + pdfCss;
+      document.body.classList.add("pdf-export");
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const jsPDF = window.jspdf.jsPDF;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      const options = { scale: 2, backgroundColor: "#ffffff", useCORS: true, allowTaint: false, logging: false, imageTimeout: 20000, windowWidth: 794 };
+      const reportCanvas = await window.html2canvas($("reportPage"), options);
+      pdf.addImage(reportCanvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 285, undefined, "FAST");
+      if (photos.length > 0) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const photoCanvas = await window.html2canvas($("photoPage"), options);
+        pdf.addPage("a4", "portrait");
+        pdf.addImage(photoCanvas.toDataURL("image/jpeg", 0.94), "JPEG", 7, 5, 196, 287, undefined, "FAST");
+      }
+      pdf.save(updatePdfFilename() + ".pdf");
+    } catch (error) {
+      console.error("PDF export failed:", error);
+      alert("PDF 產生失敗。請確認網路正常，重新整理頁面後再試一次。");
+    } finally {
+      styleTag.textContent = originalCss;
+      document.body.classList.remove("pdf-export", "print-has-photos");
+      $("photoPage").classList.remove("has-photos");
+      button.disabled = false; button.textContent = originalText;
+      window.scrollTo(0, oldScroll);
     }
-  });
-  window.addEventListener("beforeprint", preparePrint);
+  }
+  $("makePdf").addEventListener("click", createA4Pdf);
 
   $("reset").addEventListener("click", function () {
     if (!confirm("確定清空表單、簽名及照片？")) return;
