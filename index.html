@@ -1,8 +1,20 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#176b4b"><link rel="manifest" href="manifest.webmanifest"><title>FEATECH 電子服務報告</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#17211c;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",Arial,sans-serif}header.masthead{background:white;text-align:center;padding:0;margin:0}
-.masthead img{display:block;width:100%;height:auto;max-height:180px;object-fit:contain}main{max-width:850px;margin:12px auto;padding:0 12px 30px}.panel{background:white;border:1px solid #aebbb2;padding:12px;margin-bottom:10px;border-radius:10px}h2{font-size:15px;margin:0 0 8px;color:#176b4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:12px;font-weight:700;margin-bottom:3px}input,textarea{width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid #aebbb2;border-radius:6px}textarea{min-height:95px}.wide{grid-column:1/-1}.checks{display:flex;gap:8px 14px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:4px;font-weight:500}.checks input{width:auto}.signature{width:100%;height:120px;border:1px dashed #999;touch-action:none}.sigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:10px}.actions button{flex:1;padding:12px;background:#176b4b;color:white;border:0;border-radius:8px;font-weight:700}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumb img{width:100%;height:90px;object-fit:contain}.thumb button{display:block}.photo-page{display:none}
+.masthead img{display:block;width:100%;height:auto;max-height:180px;object-fit:contain}main{max-width:850px;margin:12px auto;padding:0 12px 30px}.panel{background:white;border:1px solid #aebbb2;padding:12px;margin-bottom:10px;border-radius:10px}h2{font-size:15px;margin:0 0 8px;color:#176b4b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:12px;font-weight:700;margin-bottom:3px}input,textarea{width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid #aebbb2;border-radius:6px}textarea{min-height:95px}.wide{grid-column:1/-1}.checks{display:flex;gap:8px 14px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:4px;font-weight:500}.checks input{width:auto}.signature{width:100%;height:120px;border:1px dashed #999;touch-action:none;cursor:pointer;background:#fff}.sigrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:10px}.actions button{flex:1;padding:12px;background:#176b4b;color:white;border:0;border-radius:8px;font-weight:700}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumb img{width:100%;height:90px;object-fit:contain}.thumb button{display:block}.photo-page{display:none}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.photos{grid-template-columns:repeat(2,1fr)}}
+
+.signature-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.68);padding:16px;align-items:center;justify-content:center}
+.signature-modal.open{display:flex}
+.signature-dialog{width:min(100%,680px);background:#fff;border-radius:16px;padding:14px;box-shadow:0 12px 40px #0005}
+.signature-modal-head{display:flex;align-items:center;justify-content:space-between;font-size:18px}
+.signature-modal-head button,.signature-modal-actions button{border:0;border-radius:8px;padding:10px 14px;background:#e8eee9;color:#193d2a;font-weight:700}
+.signature-tip{font-size:13px;color:#526158;margin:10px 0}
+.large-signature{display:block;width:100%;height:42vh;min-height:220px;max-height:440px;border:2px solid #8fa99a;border-radius:10px;touch-action:none;background:#fff}
+.signature-modal-actions{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.signature-modal-actions #applySignature{background:#176b4b;color:white;flex:1}
+.signature-hint{font-size:11px;color:#66766c;margin-top:4px}
+
 @media print{@page{size:A4 portrait;margin:0}html,body{width:210mm;margin:0!important;padding:0!important;background:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}header.masthead{height:34mm;background:white!important;border:0;padding:0 8mm;display:flex;align-items:center;justify-content:center}
 .masthead img{width:100%;height:33mm;max-height:33mm;object-fit:contain}main{width:194mm;height:263mm;margin:0 auto;padding:0;display:grid;grid-template-rows:43mm 14mm 92mm 24mm 25mm 48mm;gap:0}.panel{margin:0;border:1px solid #333;border-radius:0;padding:2mm 2.5mm;overflow:hidden;background:white}h2{font-size:8pt;color:#111;margin:0 0 1mm}.grid{gap:1mm 3mm}label{font-size:6.5pt;margin:0 0 .4mm}input,textarea{font-size:8pt;padding:0 1mm;height:5mm;min-height:0;border:0;border-bottom:.5pt solid #aaa;border-radius:0;background:transparent}textarea{height:14mm;resize:none}.checks{gap:1mm 3mm}.checks label{font-size:7pt}.checks input{width:3mm;height:3mm}.signature{height:22mm;border:0;border-bottom:.5pt solid #777;border-radius:0}.actions,.screen-only{display:none!important}.photo-page.has-photos{display:block;page-break-before:always;break-before:page;width:210mm;height:297mm;padding:12mm 10mm}.photo-page h1{text-align:center;font-size:16pt;margin:0 0 4mm}.photo-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,82mm);gap:5mm}.photo-cell{border:1px solid #aaa;padding:2mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.photo-cell img{max-width:100%;max-height:100%;object-fit:contain}}
 </style></head><body>
@@ -15,15 +27,108 @@
 <section class="panel"><h2>四、更換零件及服務時間 PARTS / SERVICE TIME</h2><div class="grid"><div class="wide"><label>更換零件 PARTS</label><textarea style="min-height:40px"></textarea></div><div><label>服務時數 SERVICE TIME（hrs）</label><input type="number" step=".25"></div><div><label>旅途時數 TRAVEL TIME（hrs）</label><input type="number" step=".25"></div></div></section>
 <section class="panel"><h2>五、收費報價 CHARGE</h2><div class="grid"><div><label>零件費用 PARTS CHARGE</label><div class="checks"><label><input type="radio" name="p">PO</label><label><input type="radio" name="p">免收</label><label><input type="radio" name="p">待報價</label></div></div><div><label>工時費用 SERVICE CHARGE</label><div class="checks"><label><input type="radio" name="l">PO</label><label><input type="radio" name="l">免收</label><label><input type="radio" name="l">待報價</label></div></div><div class="wide"><label>補充說明 REMARKS</label><textarea style="min-height:42px"></textarea></div></div></section>
 <section class="panel"><h2>六、簽名 SIGNATURE</h2><div class="sigrow"><div><label>客戶簽章 RECOGNIZED & SIGNED BY</label><canvas class="signature" id="cs"></canvas><button class="screen-only" data-clear="cs">清除</button></div><div><label>工程師簽章 SERVICE ENGINEER</label><canvas class="signature" id="es"></canvas><button class="screen-only" data-clear="es">清除</button></div></div></section>
-<div class="actions screen-only"><button onclick="window.print()">產生 A4 PDF</button><button onclick="if(confirm('清空表單？'))location.reload()">清空表單</button></div>
+<div class="actions screen-only"><button id="makePdf" type="button">產生 A4 PDF</button><button id="reset" type="button">清空表單</button></div>
 </main>
 <section class="panel screen-only" style="max-width:826px;margin:0 auto 12px"><h2>附加維修照片（最多 6 張，列印時另排第二頁）</h2><input id="photoInput" type="file" accept="image/*" multiple><div id="photoCount">目前 0 / 6 張</div><div class="photos" id="photoList"></div></section>
 <section class="photo-page" id="photoPage"><h1>維修照片紀錄 SERVICE PHOTO RECORD</h1><div id="photoInfo"></div><div class="photo-grid" id="photoGrid"></div></section>
+
+<div id="signatureModal" class="signature-modal screen-only" aria-hidden="true">
+ <div class="signature-dialog">
+  <div class="signature-modal-head"><strong id="signatureTitle">簽名</strong><button type="button" id="closeSignature">關閉</button></div>
+  <p class="signature-tip">請在下方空白區以手指簽名，完成後按「套用簽名」。</p>
+  <canvas id="largeSignature" class="large-signature"></canvas>
+  <div class="signature-modal-actions"><button type="button" id="clearLarge">清除重簽</button><button type="button" id="applySignature">套用簽名</button></div>
+ </div>
+</div>
 <script>
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-function sign(id){let c=document.getElementById(id),x=c.getContext('2d'),down=false,last;function size(){let r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);x.lineWidth=2;x.lineCap='round';x.strokeStyle='#111'}size();function pt(e){let r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);down=true;last=pt(e)};c.onpointermove=e=>{if(!down)return;let q=pt(e);x.beginPath();x.moveTo(last.x,last.y);x.lineTo(q.x,q.y);x.stroke();last=q};c.onpointerup=c.onpointercancel=()=>down=false;return()=>x.clearRect(0,0,c.width,c.height)}
-let clears={cs:sign('cs'),es:sign('es')};document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>clears[b.dataset.clear]());
-let pics=[];const pi=document.getElementById('photoInput');pi.onchange=()=>{[...pi.files].filter(f=>f.type.startsWith('image/')).slice(0,6-pics.length).forEach(f=>pics.push(URL.createObjectURL(f)));pi.value='';drawPics()};
-function drawPics(){photoCount.textContent=`目前 ${pics.length} / 6 張`;photoList.innerHTML='';pics.forEach((u,i)=>{let d=document.createElement('div');d.className='thumb';let im=new Image();im.src=u;let b=document.createElement('button');b.textContent='移除';b.onclick=()=>{URL.revokeObjectURL(u);pics.splice(i,1);drawPics()};d.append(im,b);photoList.append(d)})}
-window.onbeforeprint=()=>{photoPage.classList.toggle('has-photos',pics.length>0);photoInfo.textContent='客戶：'+customer.value+'　設備型號：'+model.value+'　序號：'+serial.value;photoGrid.innerHTML='';pics.forEach(u=>{let d=document.createElement('div');d.className='photo-cell';let im=new Image();im.src=u;d.append(im);photoGrid.append(d)})};
+(function(){
+ const $=id=>document.getElementById(id);
+ const dateEl=$('date'); if(dateEl) dateEl.value=new Date().toISOString().slice(0,10);
+
+ const canvases={cs:$('cs'),es:$('es')};
+ const contexts={};
+ function prepareCanvas(c){
+  const r=c.getBoundingClientRect(),d=Math.max(1,window.devicePixelRatio||1);
+  c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.lineWidth=2.5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';return x;
+ }
+ Object.keys(canvases).forEach(k=>{if(canvases[k])contexts[k]=prepareCanvas(canvases[k]);});
+ function attachDrawing(c,x){
+  let down=false,last=null;
+  const point=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);down=true;last=point(e);x.beginPath();x.arc(last.x,last.y,1,0,Math.PI*2);x.fillStyle='#111';x.fill();});
+  c.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();const q=point(e);x.beginPath();x.moveTo(last.x,last.y);x.lineTo(q.x,q.y);x.stroke();last=q;});
+  const end=()=>{down=false;last=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ }
+ Object.keys(canvases).forEach(k=>{if(canvases[k])attachDrawing(canvases[k],contexts[k]);});
+
+ // Enlarged signature pad: tap the small signature box, sign, then apply to the report.
+ let activeKey='cs';
+ const modal=$('signatureModal'),large=$('largeSignature');
+ let largeCtx=null;
+ function openSignature(key){
+  activeKey=key;$('signatureTitle').textContent=key==='cs'?'客戶簽名':'工程師簽名';
+  modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+  requestAnimationFrame(()=>{
+   const d=Math.max(1,window.devicePixelRatio||1),r=large.getBoundingClientRect();
+   large.width=Math.round(r.width*d);large.height=Math.round(r.height*d);
+   largeCtx=large.getContext('2d');largeCtx.setTransform(d,0,0,d,0,0);largeCtx.lineWidth=3;largeCtx.lineCap='round';largeCtx.lineJoin='round';largeCtx.strokeStyle='#111';
+   largeCtx.clearRect(0,0,r.width,r.height);
+  });
+ }
+ Object.keys(canvases).forEach(k=>canvases[k].addEventListener('click',()=>openSignature(k)));
+ function attachLarge(){
+  let down=false,last=null;
+  const point=e=>{const r=large.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  large.addEventListener('pointerdown',e=>{e.preventDefault();large.setPointerCapture(e.pointerId);down=true;last=point(e)});
+  large.addEventListener('pointermove',e=>{if(!down||!largeCtx)return;e.preventDefault();const q=point(e);largeCtx.beginPath();largeCtx.moveTo(last.x,last.y);largeCtx.lineTo(q.x,q.y);largeCtx.stroke();last=q});
+  const end=()=>{down=false;last=null};large.addEventListener('pointerup',end);large.addEventListener('pointercancel',end);
+ }
+ attachLarge();
+ $('closeSignature').addEventListener('click',()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true')});
+ $('clearLarge').addEventListener('click',()=>{if(largeCtx)largeCtx.clearRect(0,0,large.width,large.height)});
+ $('applySignature').addEventListener('click',()=>{
+  const dest=canvases[activeKey],ctx=contexts[activeKey];
+  ctx.clearRect(0,0,dest.width,dest.height);
+  ctx.drawImage(large,0,0,dest.width,dest.height);
+  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');
+ });
+ Object.keys(canvases).forEach(k=>{
+  const b=document.querySelector('[data-clear="'+k+'"]');
+  if(b)b.addEventListener('click',e=>{e.stopPropagation();const c=canvases[k];contexts[k].clearRect(0,0,c.width,c.height)});
+ });
+
+ // Photo selection and preview.
+ let pics=[];
+ const pi=$('photoInput'),list=$('photoList');
+ function drawPics(){
+  $('photoCount').textContent=`目前 ${pics.length} / 6 張`;list.innerHTML='';
+  pics.forEach((u,i)=>{const d=document.createElement('div');d.className='thumb';const im=new Image();im.src=u;const b=document.createElement('button');b.type='button';b.textContent='移除';b.onclick=()=>{URL.revokeObjectURL(u);pics.splice(i,1);drawPics()};d.append(im,b);list.append(d)});
+ }
+ if(pi)pi.addEventListener('change',()=>{const files=[...pi.files].filter(f=>f.type.startsWith('image/'));const room=6-pics.length;if(files.length>room)alert('最多只能附加 6 張照片。');files.slice(0,room).forEach(f=>pics.push(URL.createObjectURL(f)));pi.value='';drawPics()});
+
+ function preparePrint(){
+  $('photoPage').classList.toggle('has-photos',pics.length>0);
+  $('photoInfo').textContent='客戶：'+$('customer').value+'　設備型號：'+$('model').value+'　序號：'+$('serial').value;
+  const grid=$('photoGrid');grid.innerHTML='';
+  pics.forEach((u,i)=>{const d=document.createElement('div');d.className='photo-cell';const im=new Image();im.src=u;im.alt='維修照片 '+(i+1);d.append(im);grid.append(d)});
+ }
+ // Explicit event handler is more reliable than inline onclick in iOS Safari.
+ $('makePdf')?.addEventListener('click',()=>{
+  if(!$('customer').value.trim()){alert('請先填寫客戶名稱。');$('customer').focus();return;}
+  preparePrint();
+  // Close signature overlay if still open, then invoke the native iOS print sheet.
+  modal.classList.remove('open');
+  setTimeout(()=>window.print(),150);
+ });
+ window.addEventListener('beforeprint',preparePrint);
+ $('reset')?.addEventListener('click',()=>{
+  if(!confirm('清空表單及簽名？'))return;
+  document.querySelectorAll('input').forEach(e=>{if(e.type==='checkbox'||e.type==='radio')e.checked=false;else if(e.id!=='date')e.value=''});
+  document.querySelectorAll('textarea').forEach(e=>e.value='');
+  Object.keys(canvases).forEach(k=>contexts[k].clearRect(0,0,canvases[k].width,canvases[k].height));
+  pics.forEach(URL.revokeObjectURL);pics=[];drawPics();
+ });
+ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
 </script></body></html>
