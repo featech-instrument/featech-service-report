@@ -1,4 +1,4 @@
-const CACHE_NAME = 'featech-service-report-v6';
+const CACHE_NAME = 'featech-service-report-v7';
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./', './index.html', './manifest.webmanifest'])));
